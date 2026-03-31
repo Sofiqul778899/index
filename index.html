@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production Management System</title>
+
+<style>
+/* ===== RESET & BASE ===== */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --primary: #8b2131;
+  --btn-dark: #2c313c;
+  --btn-save: #28a745;
+  --btn-cancel: #e24141;
+  --border: #cccccc;
+  --muted: #e9ecef;
+}
+
+html {
+  font-size: 16px; /* base for scaling */
+}
+
+body {
+  margin: 0;
+  padding: clamp(8px, 2vw, 16px);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: #222;
+}
+
+/* ===== HEADINGS ===== */
+h2 {
+  margin-bottom: clamp(10px, 2vw, 18px);
+  font-size: clamp(18px, 3vw, 24px);
+}
+
+/* ===== NAV BUTTONS ===== */
+.nav-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(8px, 2vw, 12px);
+  margin-bottom: clamp(12px, 2vw, 20px);
+}
+
+.btn {
+  background: var(--btn-dark);
+  color: #fff;
+  padding: clamp(8px, 1.8vw, 12px) clamp(12px, 3vw, 20px);
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: clamp(13px, 2.2vw, 15px);
+  cursor: pointer;
+  flex: 1 1 auto; /* auto fit small screens */
+  min-width: 140px;
+}
+
+.btn-save {
+  background: var(--btn-save);
+}
+
+.btn-cancel {
+  background: var(--btn-cancel);
+}
+
+/* ===== FORM CARD ===== */
+.form-card {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 1100px;   /* desktop friendly */
+  margin-inline: auto;
+  margin-bottom: clamp(18px, 3vw, 35px);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  display: none;
+}
+
+.form-card.active {
+  display: block;
+}
+
+/* ===== HEADER ===== */
+.form-header {
+  background: var(--primary);
+  color: #fff;
+  padding: clamp(6px, 1.5vw, 10px) clamp(10px, 2vw, 14px);
+  font-weight: 700;
+  font-size: clamp(14px, 2.4vw, 16px);
+  border-radius: 10px 10px 0 0;
+}
+
+/* ===== BODY ===== */
+.form-body {
+  padding: clamp(10px, 2vw, 16px);
+  font-size: clamp(13px, 2.3vw, 15px);
+}
+
+/* ===== AUTO FIELD GRID ===== */
+.auto-field {
+  background: #f8f9fa;
+  border-left: 3px solid var(--primary);
+  padding: clamp(8px, 2vw, 12px);
+  margin-bottom: clamp(12px, 2vw, 20px);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: clamp(10px, 2vw, 18px);
+}
+
+/* ===== FIELD GROUP ===== */
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(120px, 35%) 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-group label {
+  font-weight: 600;
+  font-size: clamp(13px, 2.2vw, 15px);
+}
+
+.field-group input,
+.field-group select {
+  width: 100%;
+  padding: clamp(8px, 2vw, 12px);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: clamp(13px, 2.2vw, 15px);
+}
+
+/* ===== READONLY ===== */
+input[readonly],
+select:disabled {
+  background: var(--muted);
+  color: #555;
+}
+
+/* ===== ACTION BUTTONS ===== */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: clamp(8px, 2vw, 12px);
+  margin-top: clamp(12px, 2vw, 18px);
+}
+
+/* ===== EXTRA SMALL DEVICES ===== */
+@media (max-width: 480px) {
+  html {
+    font-size: 15px;
+  }
+
+  .nav-buttons .btn {
+    min-width: 100%;
+  }
+}
+
+/* ===== LARGE SCREENS (TV / BIG MONITOR) ===== */
+@media (min-width: 1600px) {
+  html {
+    font-size: 18px;
+  }
+
+  .form-card {
+    max-width: 1300px;
+  }
+}
+
+
+/* ===== HIDE SELECTED FIELDS (NOT SHOWN TO USER) ===== */
+
+/* Roll Width */
+#rollWidth,
+label[for="rollWidth"],
+.field-group:has(#rollWidth) {
+  display: none !important;
+}
+
+/* Thickness */
+#thickness,
+label[for="thickness"],
+.field-group:has(#thickness) {
+  display: none !important;
+}
+
+/* Material */
+#material,
+label[for="material"],
+.field-group:has(#material) {
+  display: none !important;
+}
+
+/* Meter */
+#meter,
+label[for="meter"],
+.field-group:has(#meter) {
+  display: none !important;
+}
+
+
+
+
+
+</style>
+</head>
+
+<body>
+
+<h2>Production Entry System</h2>
+
+<div class="nav-buttons">
+  <button class="btn-1" onclick="showForm('production')">Production</button>
+  <button class="btn-2" onclick="showForm('breakdown')">Breakedown</button>
+  <button class="btn-3" onclick="showForm('wastage')">Wastage</button>
+  <button class="btn-4" onclick="showForm('upload')">Pending Order</button>
+</div>
+
+<!-- ================= PRODUCTION ================= -->
+<div id="production" class="form-card active">
+  <div class="form-header">Production Entry</div>
+  <div class="form-body">
+
+    <div class="auto-field">
+      <div class="field-group"><label>Date</label><input id="p_date" readonly></div>
+      <div class="field-group"><label>Shift</label><input id="p_shift" readonly></div>
+      <div class="field-group"><label>Machine</label><select id="p_machine"></select></div>
+      <div class="field-group"><label>Operator</label><input id="p_operator"></div>
+    </div>
+
+    <div class="field-group"><label>PI No</label><select id="p_pi"></select></div>
+    <div class="field-group"><label>Model</label><select id="p_model"></select></div>
+    <div class="field-group"><label>Description</label><input id="p_desc" readonly></div>
+    <div class="field-group"><label>Roll Width</label><input id="p_width" readonly></div>
+    <div class="field-group"><label>Thickness</label><input id="p_thk" readonly></div>
+    <div class="field-group"><label>Machine Speed</label><input id="p_speed"></div>
+    <div class="field-group"><label>Material</label><input id="p_mat" readonly></div>
+    <div class="field-group"><label>Production Qty</label><input type="number" id="p_qty"></div>
+    <div class="field-group"><label>Packet Qty</label><input type="number" id="p_packet"></div>
+    <div class="field-group"><label>Meter</label><input id="p_meter" readonly></div>
+    
+    <div class="field-group"><label>Roll Kgs</label><input id="p_kgs"></div>
+    <div class="field-group"><label>Roll ID</label><input id="p_roll"></div>
+    <div class="field-group"><label>Roll Qty</label><input id="p_rollqty"></div>
+
+    <div class="actions">
+      <button class="btn btn-save" onclick="saveProduction()">Save</button>
+      <button class="btn btn-cancel" onclick="clearProduction()">Clear</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= WASTAGE ================= -->
+<div id="wastage" class="form-card">
+  <div class="form-header">Wastage Entry</div>
+  <div class="form-body">
+
+    <div class="auto-field">
+      <div class="field-group"><label>Date</label><input id="w_date" readonly></div>
+      <div class="field-group"><label>Shift</label><input id="w_shift" readonly></div>
+      <div class="field-group"><label>Machine</label><select id="w_machine"></select></div>
+      <div class="field-group"><label>Operator</label><input id="w_operator"></div>
+    </div>
+
+    <div class="field-group"><label>Size Change</label><input id="w_size"></div>
+    <div class="field-group"><label>Roll Change</label><input id="w_roll"></div>
+    <div class="field-group"><label>Waiting for Job</label><input id="w_wait"></div>
+    <div class="field-group"><label>No Operator</label><input id="w_noop"></div>
+    <div class="field-group"><label>Power Cut</label><input id="w_power"></div>
+    <div class="field-group"><label>Machine Breakdown</label><input id="w_break"></div>
+    <div class="field-group"><label>Air Problem</label><input id="w_air"></div>
+    <div class="field-group"><label>Quality Check</label><input id="w_quality"></div>
+    <div class="field-group"><label>Sample Time</label><input id="w_sample"></div>
+
+    <div class="actions">
+      <button class="btn btn-save" onclick="saveWastage()">Save</button>
+      <button class="btn btn-cancel" onclick="clearWastage()">Clear</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= BREAKDOWN ================= -->
+<div id="breakdown" class="form-card">
+  <div class="form-header">Breakdown Entry</div>
+  <div class="form-body">
+
+    <div class="auto-field">
+      <div class="field-group"><label>Date</label><input id="b_date" readonly></div>
+      <div class="field-group"><label>Shift</label><input id="b_shift" readonly></div>
+      <div class="field-group"><label>Machine</label><select id="b_machine"></select></div>
+      <div class="field-group"><label>Operator</label><input id="b_operator"></div>
+    </div>
+
+    <div class="field-group"><label>Setup Damage</label><input id="b_setup"></div>
+    <div class="field-group"><label>Print Damage</label><input id="b_print"></div>
+    <div class="field-group"><label>Corner Cut</label><input id="b_corner"></div>
+    <div class="field-group"><label>Cutting Damage</label><input id="b_cut"></div>
+    <div class="field-group"><label>Extruder Damage</label><input id="b_extruder"></div>
+    <div class="field-group"><label>Bobin Cut</label><input id="b_bobin"></div>
+    <div class="field-group"><label>Ultrasonic Problem</label><input id="b_ultra"></div>
+    <div class="field-group"><label>Hook Damage</label><input id="b_hook"></div>
+    <div class="field-group"><label>Sample Wastage</label><input id="b_sample"></div>
+
+    <div class="actions">
+      <button class="btn btn-save" onclick="saveBreakdown()">Save</button>
+      <button class="btn btn-cancel" onclick="clearBreakdown()">Clear</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= UPLOAD ================= -->
+<div id="upload" class="form-card">
+  <div class="form-header">Pending Order</div>
+  <div class="form-body">
+    <p>PI / Model data auto loaded from Google Drive latest file</p>
+  </div>
+</div>
+
+
+</body>
+</html>
